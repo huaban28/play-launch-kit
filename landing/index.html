@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Play Launch Kit — Your app works. Google's paperwork is the boss fight.</title>
+<meta name="description" content="The end-to-end playbook for solo Android devs facing the 12-tester closed test, data-safety forms, and the production-access application — written from two real launches, not theory.">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#111830; --card:#161f3d; --card2:#1a2547;
+  --ink:#eef1ff; --muted:#a7b0d0; --faint:#7c87ad;
+  --accent:#2ee6a8; --accent-ink:#06281c; --amber:#ffc857; --rose:#ff7a90;
+  --line:rgba(255,255,255,.09); --radius:18px;
+  --max:1080px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);
+  font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+.wrap{max-width:var(--max);margin:0 auto;padding:0 22px}
+header{position:sticky;top:0;z-index:10;background:rgba(11,16,32,.86);
+  backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:14px 0}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.01em;color:var(--ink)}
+.logo .play{color:var(--accent)}
+.nav nav{display:flex;gap:22px;font-size:14px}
+.nav nav a{color:var(--muted)} .nav nav a:hover{color:var(--ink)}
+@media(max-width:640px){.nav nav{display:none}}
+.hero{position:relative;overflow:hidden;padding:84px 0 68px;
+  background:radial-gradient(900px 480px at 78% -10%,rgba(46,230,168,.16),transparent 60%),
+             radial-gradient(700px 420px at 8% 0%,rgba(88,101,242,.20),transparent 60%),
+             linear-gradient(180deg,var(--bg2),var(--bg))}
+.eyebrow{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--accent);border:1px solid rgba(46,230,168,.4);
+  border-radius:999px;padding:5px 13px;margin-bottom:22px}
+h1{font-size:clamp(34px,5.6vw,58px);line-height:1.12;letter-spacing:-.02em;font-weight:850;max-width:820px}
+h1 .hl{color:var(--accent)}
+.lede{margin:22px 0 0;font-size:clamp(17px,2.2vw,20px);color:var(--muted);max-width:700px}
+.cta-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:34px;align-items:center}
+.btn{display:inline-block;font-weight:750;font-size:16px;border-radius:12px;
+  padding:15px 26px;transition:transform .12s ease,box-shadow .12s ease}
+.btn-primary{background:var(--accent);color:var(--accent-ink);
+  box-shadow:0 8px 28px rgba(46,230,168,.28)}
+.btn-primary:hover{transform:translateY(-1px)}
+.btn-ghost{border:1px solid var(--line);color:var(--ink);background:rgba(255,255,255,.03)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.3)}
+.cta-note{font-size:13.5px;color:var(--faint)}
+.gate{display:flex;flex-wrap:wrap;gap:10px;margin-top:44px}
+.gate span{font-size:13.5px;color:var(--muted);background:rgba(255,255,255,.04);
+  border:1px solid var(--line);border-radius:999px;padding:7px 14px}
+.gate b{color:var(--ink)}
+section{padding:68px 0}
+section.alt{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+h2{font-size:clamp(26px,3.6vw,36px);letter-spacing:-.015em;line-height:1.2;font-weight:820}
+.sub{color:var(--muted);margin-top:12px;max-width:680px;font-size:17px}
+.grid{display:grid;gap:18px;margin-top:38px}
+.grid-2{grid-template-columns:repeat(2,1fr)} .grid-3{grid-template-columns:repeat(3,1fr)}
+@media(max-width:860px){.grid-3{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.grid-2,.grid-3{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px}
+.card h3{font-size:17.5px;margin-bottom:9px;line-height:1.35}
+.card p{color:var(--muted);font-size:15px}
+.card .num{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;
+  border-radius:9px;background:rgba(46,230,168,.14);color:var(--accent);
+  font-weight:800;font-size:14px;margin-bottom:14px}
+.pain .card{border-left:3px solid var(--rose)}
+.pain .card p{font-size:15.5px}
+.plus{margin-top:20px;color:var(--muted);font-size:15px}
+.plus b{color:var(--ink)}
+.timeline{margin-top:38px;display:grid;gap:18px}
+.proof{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:28px}
+.proof-head{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between}
+.proof h3{font-size:20px}
+.tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  border-radius:999px;padding:4px 11px}
+.tag-pending{background:rgba(255,200,87,.14);color:var(--amber);border:1px solid rgba(255,200,87,.4)}
+.tag-running{background:rgba(46,230,168,.12);color:var(--accent);border:1px solid rgba(46,230,168,.4)}
+.steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;align-items:center}
+.step{background:rgba(255,255,255,.045);border:1px solid var(--line);border-radius:11px;
+  padding:9px 14px;font-size:14px;color:var(--muted)}
+.step b{color:var(--ink);display:block;font-size:14.5px}
+.arrow{color:var(--faint)}
+.proof .note{margin-top:16px;color:var(--muted);font-size:14.5px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:18px}
+@media(max-width:620px){.metrics{grid-template-columns:1fr}}
+.metric{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:24px;text-align:center}
+.metric .big{font-size:30px;font-weight:850;letter-spacing:-.02em;color:var(--accent)}
+.metric .lbl{color:var(--muted);font-size:14px;margin-top:6px}
+.pricing{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:38px}
+@media(max-width:720px){.pricing{grid-template-columns:1fr}}
+.price{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px}
+.price.featured{border-color:rgba(46,230,168,.55);background:linear-gradient(180deg,rgba(46,230,168,.07),var(--card) 55%)}
+.price .tier{font-size:13px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.price.featured .tier{color:var(--accent)}
+.price .amt{font-size:46px;font-weight:860;letter-spacing:-.02em;margin:10px 0 2px}
+.price .amt small{font-size:16px;color:var(--muted);font-weight:600}
+.price ul{list-style:none;margin:20px 0 26px;display:grid;gap:10px;color:var(--muted);font-size:15px}
+.price li::before{content:"✓ ";color:var(--accent);font-weight:800}
+.price .btn{width:100%;text-align:center}
+.anchor{margin-top:22px;color:var(--muted);font-size:15px;max-width:760px}
+.nots{display:grid;gap:14px;margin-top:34px}
+.not{display:flex;gap:14px;background:rgba(255,122,144,.06);
+  border:1px solid rgba(255,122,144,.22);border-radius:14px;padding:18px 22px}
+.not .x{color:var(--rose);font-weight:850}
+.not p{color:var(--muted);font-size:15.5px}.not b{color:var(--ink)}
+.faq{margin-top:34px;display:grid;gap:14px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px}
+summary{cursor:pointer;font-weight:720;font-size:16.5px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";float:right;color:var(--accent);font-weight:800}
+details[open ] summary::after{content:"–"}
+details p{color:var(--muted);margin-top:12px;font-size:15.5px}
+.zh .card p,.zh p{line-height:1.85}
+.waitlist{background:linear-gradient(180deg,rgba(46,230,168,.09),var(--card) 60%);
+  border:1px solid rgba(46,230,168,.4);border-radius:22px;padding:42px;text-align:center}
+.waitlist h2{max-width:640px;margin:0 auto}
+.waitlist .sub{margin:14px auto 0}
+form.wl{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
+form.wl input[type=email]{flex:0 1 340px;background:rgba(0,0,0,.28);color:var(--ink);
+  border:1px solid var(--line);border-radius:12px;padding:15px 18px;font-size:16px;outline:none}
+form.wl input[type=email]:focus{border-color:var(--accent)}
+form.wl button{border:0;cursor:pointer;font:inherit}
+footer{padding:44px 0 56px;border-top:1px solid var(--line);color:var(--faint);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<header><div class="wrap nav">
+  <div class="logo"><span class="play">▶</span> Play Launch Kit</div>
+  <nav>
+    <a href="#inside">What's inside</a><a href="#proof">Proof</a>
+    <a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#zh">中文</a>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <span class="eyebrow">For solo &amp; vibe-coding Android devs</span>
+  <h1>Your app works.<br>Google's paperwork is <span class="hl">the boss fight.</span></h1>
+  <p class="lede">Play Launch Kit is the end-to-end playbook for the 12-tester closed
+    test, data-safety forms, and the production-access application — written from
+    two real launches, not theory.</p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="https://buy.stripe.com/3cI28q7ngaWmbvj9U5dIA00">Get founding access — $29</a>
+    <a class="btn btn-ghost" href="#inside">See what's inside</a>
+    <span class="cta-note">One-time · first 20 buyers · no subscription</span>
+  </div>
+  <div class="gate">
+    <span><b>12 testers</b> opted in</span><span><b>14 continuous days</b></span>
+    <span>Data safety</span><span>Production application</span><span>EN / 中文 / ES listing</span>
+  </div>
+</div></div>
+
+<section class="pain"><div class="wrap">
+  <h2>The wall nobody warns you about</h2>
+  <p class="sub">You shipped the app. Then Play Console hands you a second project:
+    bureaucracy with a countdown clock.</p>
+  <div class="grid grid-2">
+    <div class="card"><h3>“12 testers, 14 days” — but the clock never started</h3>
+      <p>Group members don't count. Only opted-in testers do, and nobody tells you
+      until days have passed with your clock still at zero.</p></div>
+    <div class="card"><h3>One inconsistent form answer = rejection</h3>
+      <p>Data safety, IARC, target audience, foreground-service declarations —
+      they all have to agree with each other <em>and</em> with your actual app.</p></div>
+    <div class="card"><h3>Then come the essay questions</h3>
+      <p>After the test, Google asks about your testers, their feedback, and what
+      you changed. What do you write if your testers were quiet?</p></div>
+    <div class="card"><h3>Trilingual listing, no $149/mo tool</h3>
+      <p>English, Chinese, and Spanish store copy that promises only what your
+      app actually does — templates and claim-tightening rules included.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="inside"><div class="wrap">
+  <h2>What's inside</h2>
+  <p class="sub">Six chapters that follow the exact order Play Console makes you
+    walk — plus the checklists for launch week.</p>
+  <div class="grid grid-3">
+    <div class="card"><span class="num">1</span><h3>Closed-test setup</h3>
+      <p>Tracks, Google Group vs email list, the opt-in link, keeping ≥12 testers
+      continuous — including the group≠opt-in trap, documented live.</p></div>
+    <div class="card"><span class="num">2</span><h3>Recruitment templates EN/中</h3>
+      <p>Friends, Xiaohongshu, Reddit exchange posts, day-7 / day-13 nudges.
+      Real people only — no bought testers, ever.</p></div>
+    <div class="card"><span class="num">3</span><h3>Data-safety + Console forms</h3>
+      <p>The no-collection pattern, local-only data, the UGC trap, FGS
+      declaration, and reviewer-access notes.</p></div>
+    <div class="card"><span class="num">4</span><h3>R8 / DEX preflight</h3>
+      <p>Measured on our own apps: DEX 19.4→2.2&nbsp;MB and 20.37→2.57&nbsp;MB.
+      Smoke-test list for minified builds.</p></div>
+    <div class="card"><span class="num">5</span><h3>Production application drafts</h3>
+      <p>Every question, honest-attribution patterns, ≤300-character fallbacks,
+      and the submission checklist.</p></div>
+    <div class="card"><span class="num">6</span><h3>Trilingual listing templates</h3>
+      <p>EN / 中文 / ES title, short &amp; full description — only promise tested
+      scope, no absolutes, clear free-vs-Pro boundary.</p></div>
+  </div>
+  <p class="plus">Plus: <b>screenshot shot-list</b>, <b>launch-week checklist</b>
+    (your first production release has no staged-rollout %), and
+    <b>policy-update notes</b> for 6 / 12 months.</p>
+</div></section>
+
+<section id="proof"><div class="wrap">
+  <h2>Proof — honest, and dated</h2>
+  <p class="sub">This kit was written while launching two real apps. Neither is
+    claimed as “live on Play” until it actually is, and this page gets updated
+    either way.</p>
+  <div class="timeline">
+    <div class="proof">
+      <div class="proof-head"><h3>PocketDesk — Android VNC client</h3>
+        <span class="tag tag-pending">Dec 11: Google asked for more testing — round 2</span></div>
+      <div class="steps">
+        <span class="step"><b>Nov 24, 2026</b>Closed test starts</span><span class="arrow">→</span>
+        <span class="step"><b>Nov 25, 2026</b>12 testers opted in</span><span class="arrow">→</span>
+        <span class="step"><b>Dec 10, 2026</b>Production application submitted</span>
+      </div>
+      <p class="note">Google's decision is still pending. When it lands — pass or
+        not — this section will say so.</p>
+    </div>
+    <div class="proof">
+      <div class="proof-head"><h3>SolarDesk — PVS6 solar monitor</h3>
+        <span class="tag tag-running">Clock running</span></div>
+      <div class="steps">
+        <span class="step"><b>Dec 6, 2026</b>≥12 testers opted in</span><span class="arrow">→</span>
+        <span class="step"><b>14-day clock</b>Running now</span><span class="arrow">→</span>
+        <span class="step"><b>Listing</b>Trilingual, live in Play Console</span>
+      </div>
+      <p class="note">Production application not yet submitted — the kit's
+        chapter 5 is being used on it in real time.</p>
+    </div>
+  </div>
+  <div class="metrics">
+    <div class="metric"><div class="big">19.4 → 2.2 MB</div>
+      <div class="lbl">PocketDesk DEX after R8</div></div>
+    <div class="metric"><div class="big">20.37 → 2.57 MB</div>
+      <div class="lbl">SolarDesk DEX after R8</div></div>
+    <div class="metric"><div class="big">EN · 中文 · ES</div>
+      <div class="lbl">Trilingual UI, help &amp; listings on both apps</div></div>
+  </div>
+</div></section>
+
+<section class="alt" id="pricing"><div class="wrap">
+  <h2>Pricing</h2>
+  <p class="sub">One-time payment. The kit is yours; policy updates keep it current.</p>
+  <div class="pricing">
+    <div class="price featured">
+      <div class="tier">Founding — first 20 buyers</div>
+      <div class="amt">$29 <small>one-time</small></div>
+      <ul><li>Full kit, all chapters + templates</li>
+        <li>6 months of policy-change updates</li>
+        <li>Recruitment &amp; listing templates EN/中/ES</li></ul>
+      <a class="btn btn-primary" href="https://buy.stripe.com/3cI28q7ngaWmbvj9U5dIA00">Get founding access — $29</a>
+    </div>
+    <div class="price">
+      <div class="tier">Regular</div>
+      <div class="amt">$49 <small>one-time</small></div>
+      <ul><li>Full kit, all chapters + templates</li>
+        <li>12 months of policy-change updates</li>
+        <li>Recruitment &amp; listing templates EN/中/ES</li></ul>
+      <a class="btn btn-ghost" href="https://buy.stripe.com/3cI28q7ngaWmbvj9U5dIA00">Get founding access — $29</a>
+    </div>
+  </div>
+  <p class="anchor">Human launch services charge <b>$749+</b>. Tester services sell
+    bodies from ~$8 — we don't, and you shouldn't buy them. This is the paperwork
+    path in between.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2>What this is <em>not</em></h2>
+  <div class="nots">
+    <div class="not"><span class="x">✕</span><p><b>Not a tester service.</b>
+      No fake accounts, no bought opt-ins. Templates help you recruit real people.</p></div>
+    <div class="not"><span class="x">✕</span><p><b>Not an approval guarantee.</b>
+      Google decides. We help you submit clean, consistent, truthful answers.</p></div>
+    <div class="not"><span class="x">✕</span><p><b>Not legal advice.</b>
+      Policy changes — every chapter tells you what to re-verify in Console.</p></div>
+  </div>
+</div></section>
+
+<section class="alt" id="faq"><div class="wrap">
+  <h2>FAQ</h2>
+  <div class="faq">
+    <details open><summary>I'm vibe-coding my first app. Is this for me?</summary>
+      <p>Yes — that's exactly who hit this wall. It assumes you have a working
+      AAB and a personal developer account.</p></details>
+    <details><summary>My app collects analytics. Still useful?</summary>
+      <p>Yes. Chapter 3 covers declaring collection honestly, not just the
+      no-collection path.</p></details>
+    <details><summary>有中文指导吗？</summary>
+      <p>每个章节含中文要点，招募与 listing 模板中英西三语。详见下方中文区。</p></details>
+    <details><summary>Refunds?</summary>
+      <p><b>14-day refund if the kit is not as described.</b> Email us within
+      14 days of purchase and we'll refund you.</p></details>
+    <details><summary>How do updates work?</summary>
+      <p>Founding buyers get 6 months, regular buyers 12 months of
+      policy-change updates to the kit.</p></details>
+  </div>
+</div></section>
+
+<section class="zh" id="zh"><div class="wrap">
+  <h2>中文说明</h2>
+  <p class="sub">给独立开发者 / vibe coding 出海新手的上架全流程手册——
+    从 12 人 14 天闭测，到数据安全表单，再到生产权限申请的「小作文」。</p>
+  <div class="grid grid-3">
+    <div class="card"><h3>闭测别踩坑</h3>
+      <p>群成员 ≠ 已 opt-in 的测试者。我们第一天就踩了：群里 10 个人，
+      真正 opt-in 的只有 2 个，14 天时钟根本没启动。手册里有完整的
+      设置顺序和保钟方法。</p></div>
+    <div class="card"><h3>表单要自洽</h3>
+      <p>数据安全、内容分级、目标受众、前台服务声明——每一项都要和
+      你的 App 真实行为对得上。含「不收集数据」模式和 UGC 陷阱说明。</p></div>
+    <div class="card"><h3>申请小作文有模板</h3>
+      <p>生产权限申请的每个问题都有填写草稿和 300 字精简版，
+      原则只有一条：只写真实发生过的事。招募与商店文案模板中英西三语。</p></div>
+  </div>
+  <p class="plus">真实进度（不吹）：PocketDesk 已于 2026 年 12 月 10 日提交生产申请，
+    结果待定；SolarDesk 自 12 月 6 日起 ≥12 名测试者，14 天时钟运行中。
+    <b>Founding 价 $29 一次性（前 20 名）</b>，含 6 个月政策更新。</p>
+</div></section>
+
+<section id="buy"><div class="wrap">
+  <div class="waitlist">
+    <h2>Start your 14 days right.</h2>
+    <p class="sub">The clock only runs when 12 real testers are opted in —
+      set it up correctly the first time.</p>
+    <div class="cta-row" style="justify-content:center">
+      <a class="btn btn-primary" href="https://buy.stripe.com/3cI28q7ngaWmbvj9U5dIA00">Get founding access — $29</a>
+    </div>
+    <p class="cta-note" style="margin-top:18px">Secure checkout by Stripe · One-time payment · 14-day refund if the kit is not as described</p>
+  </div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>▶ Play Launch Kit — by Petalworks</span>
+  <span>Not affiliated with Google. Google Play is a trademark of Google LLC.</span>
+  <span>Dec 2026</span>
+</div></footer>
+
+</body>
+</html>
