@@ -44,3 +44,8 @@ launch-week checklist.
 
 ---
 By Petalworks. Not affiliated with Google. Google Play is a trademark of Google LLC.
+
+
+## Waitlist
+
+Want launch/update news? [Join the waitlist](https://petalworks.pages.dev/waitlist/?product=play-launch-kit&source=github-play-launch-kit-repo) — one welcome email, then only real news. No spam, unsubscribe anytime.
